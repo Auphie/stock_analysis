@@ -1,0 +1,14 @@
+# Copy to ~/.dbt/profiles.yml (or keep here and `export DBT_PROFILES_DIR=$PWD`).
+# Values map to the same .env you use for ingestion.
+stock_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('PGHOST', 'localhost') }}"
+      port: "{{ env_var('PGPORT', '5432') | int }}"
+      user: "{{ env_var('PGUSER', 'postgres') }}"
+      password: "{{ env_var('PGPASSWORD', 'postgres') }}"
+      dbname: "{{ env_var('PGDATABASE', 'stock_analysis') }}"
+      schema: analytics          # base schema; per-folder +schema appends to this
+      threads: 8

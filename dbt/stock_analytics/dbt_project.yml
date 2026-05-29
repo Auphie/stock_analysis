@@ -1,0 +1,33 @@
+name: "stock_analytics"
+version: "1.0.0"
+config-version: 2
+
+profile: "stock_analytics"
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  stock_analytics:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  stock_analytics:
+    index_membership:
+      +schema: staging
+      +column_types:
+        weight: numeric
+        as_of_date: date

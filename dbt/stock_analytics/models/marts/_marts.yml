@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: dim_securities
+    description: "Unified dimension of stocks, ETFs and macro indices."
+    columns:
+      - name: security_key
+        tests: [not_null, unique]
+      - name: symbol
+        tests: [not_null, unique]
+      - name: security_type
+        tests:
+          - accepted_values:
+              values: ["STOCK", "ETF", "INDEX"]
+
+  - name: fct_daily_prices
+    description: "Daily OHLCV + returns fact, one row per security per day."
+    columns:
+      - name: trade_date
+        tests: [not_null]
+      - name: security_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_securities')
+              field: security_key
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [security_key, trade_date]
+
+  - name: mart_moving_averages
+    description: "Rolling SMAs, realised volatility and trend regime per security."
+    columns:
+      - name: sma50_vs_sma200
+        tests:
+          - accepted_values:
+              values: ["above", "below"]
+
+  - name: mart_index_vs_constituents
+    description: "Index/ETF return vs its constituents' (weighted) average return."
+    columns:
+      - name: parent_type
+        tests:
+          - accepted_values:
+              values: ["INDEX", "ETF"]

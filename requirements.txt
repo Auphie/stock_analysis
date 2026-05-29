@@ -1,0 +1,25 @@
+# ── stock_analysis: pinned-ish runtime deps ─────────────────────────────
+# Data acquisition
+yfinance==1.4.1            # Yahoo Finance OHLCV + index data (free, no key)
+pandas==2.3.3
+pyarrow>=15.0             # parquet/efficient CSV interchange
+requests>=2.31
+curl-cffi>=0.7           # yfinance's resilient HTTP backend (avoids 429s)
+
+# Database / loading
+SQLAlchemy>=2.0
+psycopg2-binary>=2.9     # Postgres driver
+python-dotenv>=1.0       # load .env
+pydantic>=2.6
+pydantic-settings>=2.2   # typed settings from env
+
+# Orchestration / transformation
+dbt-core>=1.8
+dbt-postgres>=1.8
+
+# Quality of life
+tenacity>=8.2            # retry/backoff for flaky API calls
+tqdm>=4.66               # progress bars for bulk ingest
+
+# Dev / test (optional)
+pytest>=8.0

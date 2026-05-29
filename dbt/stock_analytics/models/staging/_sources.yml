@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "Landing tables loaded from the ingestion CSVs."
+    tables:
+      - name: daily_prices
+        description: "Daily OHLCV for stocks, ETFs and indices."
+        loaded_at_field: null
+        columns:
+          - name: symbol
+            tests: [not_null]
+          - name: date
+            tests: [not_null]
+      - name: symbols
+        description: "US-listed symbol universe (Nasdaq Trader directory)."
+        columns:
+          - name: symbol
+            tests: [not_null, unique]
+      - name: macro_indices
+        description: "Macro / market index reference."
+        columns:
+          - name: yahoo_symbol
+            tests: [not_null, unique]

@@ -1,0 +1,77 @@
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║  stock_analysis .gitignore                                            ║
+# ╚══════════════════════════════════════════════════════════════════════╝
+
+# ── Secrets / credentials (NEVER commit) ────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*
+secrets*
+# dbt connection profile may contain DB passwords; the .example is safe.
+profiles.yml
+!profiles.yml.example
+.user.yml
+
+# ── Virtual environments ────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+# venv created with the project's name (per the original setup request)
+stock_analysis/
+*.pyvenv
+pyvenv.cfg
+
+# ── Large data dumps (regenerate via `make symbols` / `make ingest-*`) ──
+# The whole data/ tree is generated: symbol lists, OHLCV CSVs, parquet, etc.
+data/
+*.parquet
+*.feather
+# Big plain-text dumps (e.g. nasdaqlisted.txt / otherlisted.txt) — but keep
+# requirements.txt and other small tracked text files.
+*.txt
+!requirements.txt
+nasdaqlisted.txt
+otherlisted.txt
+# local databases / extracts
+*.sqlite
+*.sqlite3
+*.duckdb
+*.db
+
+# ── dbt artifacts ───────────────────────────────────────────────────────
+dbt/stock_analytics/target/
+dbt/stock_analytics/dbt_packages/
+dbt/stock_analytics/logs/
+# (seeds/index_membership.csv IS tracked — it's curated reference data,
+#  and *.csv is intentionally not ignored globally so seeds stay in git.)
+
+# ── Python caches / build ───────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# ── Logs ────────────────────────────────────────────────────────────────
+logs/
+*.log
+
+# ── OS / editor cruft ───────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
