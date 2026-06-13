@@ -8,11 +8,10 @@ context series rather than holdings.
 """
 from __future__ import annotations
 
-from pathlib import Path
-
 import pandas as pd
 
 from config import settings
+from load import db
 
 # yahoo_symbol, display name, category
 MACRO_INDICES: list[tuple[str, str, str]] = [
@@ -35,11 +34,22 @@ def macro_indices_df() -> pd.DataFrame:
     )
 
 
-def write_macro_indices() -> Path:
-    out = settings.reference_dir / "macro_indices.csv"
-    macro_indices_df().to_csv(out, index=False)
-    print(f"✅ wrote {len(MACRO_INDICES)} macro indices -> {out}")
-    return out
+MACRO_COLUMNS = ["yahoo_symbol", "index_name", "category"]
+
+
+def write_macro_indices(sink: str = "db") -> pd.DataFrame:
+    df = macro_indices_df()
+    if sink in ("db", "both"):
+        conn = db.connect()
+        db.ensure_schema(conn)
+        db.replace_table(conn, "macro_indices", df, MACRO_COLUMNS)
+        conn.close()
+        print(f"✅ loaded {len(df)} macro indices -> {settings.pgschema_raw}.macro_indices")
+    if sink in ("csv", "both"):
+        out = settings.reference_dir / "macro_indices.csv"
+        df.to_csv(out, index=False)
+        print(f"✅ wrote {len(df)} macro indices -> {out}")
+    return df
 
 
 if __name__ == "__main__":
