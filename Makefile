@@ -11,12 +11,12 @@ include .env
 export
 endif
 
-.PHONY: help setup db-init db-reset symbols ingest-sample ingest-full load \
-        dbt-deps dbt-build dbt-test clean
+.PHONY: help setup db-init db-reset symbols ingest-sample ingest-full \
+        ingest-resume ingest-sample-csv load dbt-deps dbt-build dbt-test clean
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
-	  awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
+	  awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
 setup: ## Create venv + install deps
 	bash setup.sh
@@ -29,16 +29,22 @@ db-reset: ## DESTRUCTIVE: drop raw + analytics schemas, then recreate (wipes dat
 	  -c "DROP SCHEMA IF EXISTS raw CASCADE; DROP SCHEMA IF EXISTS analytics CASCADE;"
 	$(MAKE) db-init
 
-symbols: ## Download the full US-listed symbol directory -> data/reference
+symbols: ## Load US-listed symbol universe + macro indices -> Postgres (raw.*)
 	python -m ingest.run_ingest symbols
 
-ingest-sample: ## Quick POC: macro indices + a handful of tickers -> data/csv
+ingest-sample: ## POC: macro indices + a handful of tickers -> Postgres (raw.daily_prices)
 	python -m ingest.run_ingest prices --sample
 
-ingest-full: ## Full run: ALL US-listed symbols, HISTORY_YEARS of daily bars
+ingest-full: ## Full run: ALL US-listed symbols, HISTORY_YEARS of bars -> Postgres
 	python -m ingest.run_ingest prices --all
 
-load: ## Bulk-load data/csv into Postgres raw schema (COPY)
+ingest-resume: ## Resume a full run: skip symbols already in raw.daily_prices
+	python -m ingest.run_ingest prices --all --resume
+
+ingest-sample-csv: ## POC writing CSV partitions instead of the DB (debugging)
+	python -m ingest.run_ingest prices --sample --sink csv
+
+load: ## Legacy: bulk-load existing data/csv partitions into Postgres (COPY)
 	python -m load.load_postgres
 
 dbt-deps: ## Install dbt packages

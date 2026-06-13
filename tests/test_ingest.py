@@ -52,6 +52,15 @@ def test_price_tidy_multi_ticker():
     assert len(tidy) == 4
 
 
+def test_filter_drops_non_common_symbols():
+    # preferreds ($), warrants/units/rights (.W/.U/.R) must be dropped
+    for bad in ["ACR$C", "ABR$F", "ADC$A", "ACHR.W", "AIIA.U", "AIIA.R"]:
+        assert S._is_tradable_equity(bad) is False, bad
+    # common stocks, ETFs and genuine share classes must survive
+    for good in ["AAPL", "SPY", "QQQ", "SOXQ", "BRK.B", "BF.B"]:
+        assert S._is_tradable_equity(good) is True, good
+
+
 def test_price_tidy_single_ticker():
     dates = pd.to_datetime(["2024-01-02", "2024-01-03"])
     raw = pd.DataFrame(
